@@ -12,7 +12,7 @@ export const DiscoveryToast: React.FC<DiscoveryToastProps> = ({ element, isNew, 
   useEffect(() => {
     const timer = setTimeout(() => {
       onClose();
-    }, 2000);
+    }, 1500);
 
     return () => clearTimeout(timer);
   }, [element, onClose]);
@@ -33,7 +33,7 @@ export const DiscoveryToast: React.FC<DiscoveryToastProps> = ({ element, isNew, 
       <motion.div
         initial={{ opacity: 0, scale: 0.5, rotateX: 90, y: 100 }}
         animate={{ opacity: 1, scale: 1, rotateX: 0, y: 0 }}
-        exit={{ opacity: 0, scale: 0.5, rotateX: -90, y: -100 }}
+        exit={{ opacity: 0, scale: 0.8, rotateX: -20, y: -20, transition: { duration: 0.2 } }}
         transition={{
           type: "spring",
           stiffness: 200,

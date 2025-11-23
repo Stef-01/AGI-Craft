@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { ElementData } from '../types';
 import { DraggableElementIcon } from './ElementIcon';
 import { SearchIcon, XIcon } from './Icons';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { audio } from '../utils/audio';
 
 interface ElementPanelProps {
@@ -24,25 +24,22 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 10, scale: 0.9 },
+  hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: "spring", stiffness: 300, damping: 24 }
-  },
-  exit: { opacity: 0, scale: 0.5, transition: { duration: 0.2 } }
+    transition: { duration: 0.2, ease: "easeOut" }
+  }
 };
 
 export const ElementPanel: React.FC<ElementPanelProps> = ({ elements, lastDiscovery, isNewDiscovery, onElementClick }) => {
   const [search, setSearch] = useState('');
 
-  const filteredElements = elements.filter(element =>
+  const filteredElements = useMemo(() => elements.filter(element =>
     element.name.toLowerCase().includes(search.toLowerCase())
-  );
+  ), [elements, search]);
 
   return (
-    <div className="flex flex-col h-full relative overflow-hidden">
+    <div className="flex flex-col h-full relative overflow-hidden min-h-0">
       {/* Deep Glass Background */}
       <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-3xl -z-20" />
 
@@ -95,27 +92,24 @@ export const ElementPanel: React.FC<ElementPanelProps> = ({ elements, lastDiscov
           key={search} // Trigger stagger on search change
           className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-3 gap-4 pb-32"
         >
-          <AnimatePresence mode='popLayout'>
-            {filteredElements.map((element) => (
-              <motion.div
-                key={element.id}
-                variants={itemVariants}
-                layout
-                whileHover={{ scale: 1.05, y: -2, transition: { type: "spring", stiffness: 400 } }}
-                whileTap={{ scale: 0.95 }}
-                className="relative group"
-              >
-                <div className="absolute inset-0 bg-violet-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-                <DraggableElementIcon
-                  element={element}
-                  onClick={() => onElementClick?.(element)}
-                  lastDiscovery={lastDiscovery}
-                  isNewDiscovery={isNewDiscovery}
-                  className="!w-full !h-auto aspect-square shadow-lg border border-white/5 group-hover:border-violet-500/30 transition-colors duration-300"
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
+          {filteredElements.map((element) => (
+            <motion.div
+              key={element.id}
+              variants={itemVariants}
+              whileHover={{ scale: 1.05, y: -2, transition: { type: "spring", stiffness: 400 } }}
+              whileTap={{ scale: 0.95 }}
+              className="relative group"
+            >
+              <div className="absolute inset-0 bg-violet-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
+              <DraggableElementIcon
+                element={element}
+                onClick={() => onElementClick?.(element)}
+                lastDiscovery={lastDiscovery}
+                isNewDiscovery={isNewDiscovery}
+                className="!w-full !h-auto aspect-square shadow-lg border border-white/5 group-hover:border-violet-500/30 transition-colors duration-300"
+              />
+            </motion.div>
+          ))}
         </motion.div>
 
         {filteredElements.length === 0 && (

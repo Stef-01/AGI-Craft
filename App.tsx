@@ -12,7 +12,7 @@ import { DraggableElementIcon } from './components/ElementIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { audio } from './utils/audio';
 import { RecipeModal } from './components/RecipeModal';
-import { Brain } from 'lucide-react';
+import { Brain, Lock, Volume2, VolumeX } from 'lucide-react';
 import { BackgroundEffects } from './components/BackgroundEffects';
 import { TimerDisplay } from './components/TimerDisplay';
 
@@ -42,6 +42,13 @@ const App: React.FC = () => {
   const [isGoalReached, setIsGoalReached] = useState(false);
   const [selectedElement, setSelectedElement] = useState<ElementData | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
+
+  const toggleMute = useCallback(() => {
+    const newMuted = !isMuted;
+    setIsMuted(newMuted);
+    audio.setEnabled(!newMuted);
+  }, [isMuted]);
 
   // --- Timer State ---
   const [startTime, setStartTime] = useState<number>(() => {
@@ -109,12 +116,13 @@ const App: React.FC = () => {
     useSensor(TouchSensor)
   );
 
-  const handleDragStart = (event: DragStartEvent) => {
+  const handleDragStart = useCallback((event: DragStartEvent) => {
     setActiveId(event.active.id as string);
     audio.playPickup();
-  };
+    setLastDiscovery(null);
+  }, []);
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
 
@@ -123,19 +131,20 @@ const App: React.FC = () => {
     // The actual drop logic for combining elements is now handled within CraftingArea
     // or by the `handleDrop` function if an element is dropped onto the crafting area.
     // This `handleDragEnd` primarily manages the drag overlay state.
-  };
+  }, []);
 
-  const handleDrop = (element: ElementData) => {
+  const handleDrop = useCallback((element: ElementData) => {
     if (isCombining) return;
+    setLastDiscovery(null);
     setJustCrafted(false); // A drop is not a craft result
     if (!craftingSlots[0]) {
       setCraftingSlots([element, null]);
     } else if (!craftingSlots[1]) {
       setCraftingSlots([craftingSlots[0], element]);
     }
-  };
+  }, [isCombining, craftingSlots]);
 
-  const combineElements = React.useCallback((el1: ElementData, el2: ElementData) => {
+  const combineElements = useCallback((el1: ElementData, el2: ElementData) => {
     const key1 = `${el1.id}+${el2.id}`;
     const key2 = `${el2.id}+${el1.id}`;
 
@@ -176,15 +185,17 @@ const App: React.FC = () => {
     }
   }, [craftingSlots, combineElements]);
 
-  const clearCraftingSlot = (index: number) => {
+  const clearCraftingSlot = useCallback((index: number) => {
     if (isCombining) return;
     setJustCrafted(false);
-    const newSlots = [...craftingSlots] as [ElementData | null, ElementData | null];
-    newSlots[index] = null;
-    setCraftingSlots(newSlots);
-  }
+    setCraftingSlots(prev => {
+      const newSlots = [...prev] as [ElementData | null, ElementData | null];
+      newSlots[index] = null;
+      return newSlots;
+    });
+  }, [isCombining]);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     if (window.confirm('Are you sure you want to reset all your progress?')) {
       localStorage.removeItem('discoveredElements');
       localStorage.removeItem('runStartTime');
@@ -202,10 +213,16 @@ const App: React.FC = () => {
       localStorage.setItem('runStartTime', now.toString());
       setElapsedTime(0);
     }
-  };
+  }, []);
 
   // Hint Logic
-  const getHint = () => {
+  const getHint = useCallback(() => {
+    // 1 Hour Restriction (3600000 ms)
+    if (elapsedTime < 3600000) {
+      alert("Neural Link offline. System requires 1 hour of processing time to calibrate.");
+      return;
+    }
+
     const discoveredIds = Array.from(discovered);
     let possibleRecipe: string | null = null;
 
@@ -235,7 +252,7 @@ const App: React.FC = () => {
     } else {
       alert("Neural Link Analysis:\nNo known combinations available with current elements. Keep exploring!");
     }
-  };
+  }, [discovered, elapsedTime]);
 
 
   const discoveredElements = React.useMemo(() =>
@@ -245,7 +262,7 @@ const App: React.FC = () => {
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-violet-500/30 overflow-hidden relative">
+      <div className="h-screen bg-slate-950 text-slate-200 font-sans selection:bg-violet-500/30 overflow-hidden relative">
 
         <BackgroundEffects />
 
@@ -266,6 +283,13 @@ const App: React.FC = () => {
             </div>
 
             <div className="flex items-center space-x-4">
+              <button
+                onClick={toggleMute}
+                className="p-2 rounded-full bg-white/5 hover:bg-violet-500/20 text-slate-400 hover:text-violet-300 transition-all duration-300"
+                title={isMuted ? "Unmute" : "Mute"}
+              >
+                {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+              </button>
               <TimerDisplay
                 elapsedTime={elapsedTime}
                 bestTime={bestTime}
@@ -274,11 +298,20 @@ const App: React.FC = () => {
 
               <button
                 onClick={getHint}
-                className="p-2 rounded-full bg-white/5 hover:bg-violet-500/20 text-slate-400 hover:text-violet-300 transition-all duration-300 group relative"
-                title="Neural Link (Hint)"
+                className={`p-2 rounded-full bg-white/5 transition-all duration-300 group relative ${elapsedTime < 3600000
+                  ? 'text-slate-600 cursor-not-allowed hover:bg-white/5'
+                  : 'text-slate-400 hover:bg-violet-500/20 hover:text-violet-300'
+                  }`}
+                title={elapsedTime < 3600000 ? "Neural Link Offline (Requires 1h)" : "Neural Link (Hint)"}
               >
-                <Brain className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                <span className="absolute -bottom-1 left-1/2 w-1 h-1 bg-violet-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                {elapsedTime < 3600000 ? (
+                  <Lock className="w-5 h-5" />
+                ) : (
+                  <>
+                    <Brain className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <span className="absolute -bottom-1 left-1/2 w-1 h-1 bg-violet-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </>
+                )}
               </button>
               <ResetButton onReset={handleReset} />
               <a href="https://github.com/google/generative-ai-docs/tree/main/demos/infinite-craft" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors" title="View on GitHub">
@@ -309,7 +342,7 @@ const App: React.FC = () => {
               </motion.div>
             </main>
 
-            <aside className="w-full md:w-80 lg:w-96 glass-panel border-l border-white/5 overflow-hidden flex flex-col h-1/3 md:h-auto">
+            <aside className="w-full md:w-80 lg:w-96 glass-panel border-l border-white/5 overflow-hidden flex flex-col h-1/3 md:h-full">
               <ElementPanel
                 elements={discoveredElements}
                 lastDiscovery={lastDiscovery}
@@ -317,6 +350,7 @@ const App: React.FC = () => {
                 onElementClick={(element) => {
                   audio.playHover();
                   setSelectedElement(element);
+                  setLastDiscovery(null);
                 }}
               />
             </aside>
