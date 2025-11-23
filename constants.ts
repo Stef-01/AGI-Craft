@@ -1,10 +1,10 @@
 import type { ElementData } from './types';
 
 export const ALL_ELEMENTS: Record<string, ElementData> = {
-  water: { id: 'water', name: 'Water', emoji: '💧' },
-  fire: { id: 'fire', name: 'Fire', emoji: '🔥' },
-  air: { id: 'air', name: 'Air', emoji: '💨' },
-  earth: { id: 'earth', name: 'Earth', emoji: '🌍' },
+  water: { id: 'water', name: 'Water', emoji: '💧', image: '/icons/water.png' },
+  fire: { id: 'fire', name: 'Fire', emoji: '🔥', image: '/icons/fire.png' },
+  air: { id: 'air', name: 'Air', emoji: '💨', image: '/icons/air.png' },
+  earth: { id: 'earth', name: 'Earth', emoji: '🌍', image: '/icons/earth.png' },
   lava: { id: 'lava', name: 'Lava', emoji: '🌋' },
   dust: { id: 'dust', name: 'Dust', emoji: '🌬️' },
   steam: { id: 'steam', name: 'Steam', emoji: '💨' },
@@ -96,7 +96,7 @@ export const ALL_ELEMENTS: Record<string, ElementData> = {
   controlled_agi: { id: 'controlled_agi', name: 'Controlled Agi', emoji: '🤖🔗👑' },
   runaway_agi: { id: 'runaway_agi', name: 'Runaway Agi', emoji: '🤖🔥' },
   collective_agi: { id: 'collective_agi', name: 'Collective Agi', emoji: '🤖🤝🤖' },
-  guardian_agi: { id: 'guardian_agi', name: 'Guardian Agi', emoji: '🛡️🤖👑' },
+  guardian_agi: { id: 'guardian_agi', name: 'Guardian Agi', emoji: '🛡️🤖👑', image: '/icons/guardian_agi.png' },
   law: { id: 'law', name: 'Law', emoji: '⚖️' },
   order: { id: 'order', name: 'Order', emoji: '📜' },
 };

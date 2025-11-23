@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AGI Craft: The Path to Intelligence</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGI Craft: The Path to Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script type="importmap">
 {
   "imports": {
@@ -15,89 +16,11 @@
   }
 }
 </script>
-<style>
-  /* --- Animation Keyframes for a refined, "Apple-like" feel --- */
-
-  /* For elements dropping into slots */
-  @keyframes scale-in-bounce {
-    0% { transform: scale(0.7); opacity: 0; }
-    60% { transform: scale(1.05); opacity: 1; }
-    80% { transform: scale(0.98); }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .animate-scale-in-bounce {
-    animation: scale-in-bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  /* For the new element emerging from a craft */
-  @keyframes emerge {
-    0% { transform: scale(0.5); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .animate-emerge {
-    animation: emerge 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  
-  /* For newly discovered elements in the side panel */
-  @keyframes pulse-glow {
-    0% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.7); }
-    70% { box-shadow: 0 0 0 10px rgba(167, 139, 250, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0); }
-  }
-  .animate-pulse-glow {
-    animation: pulse-glow 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* For combination animation */
-  @keyframes merge-left {
-    from { transform: translate(0, 0) scale(1); opacity: 1; }
-    to { transform: translate(calc(50% + 1rem + 16px), 0) scale(0.5); opacity: 0; }
-  }
-  @keyframes merge-right {
-    from { transform: translate(0, 0) scale(1); opacity: 1; }
-    to { transform: translate(calc(-50% - 1rem - 16px), 0) scale(0.5); opacity: 0; }
-  }
-
-  /* For failed combination feedback */
-  @keyframes shake-head {
-    0% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    50% { transform: translateX(6px); }
-    75% { transform: translateX(-6px); }
-    100% { transform: translateX(0); }
-  }
-  .animate-shake {
-    animation: shake-head 0.4s cubic-bezier(.36,.07,.19,.97) both;
-  }
-
-  .is-combining > div:first-child > div {
-    animation: merge-left 0.4s cubic-bezier(0.45, 0, 0.55, 1) forwards;
-  }
-  .is-combining > div:last-child > div {
-    animation: merge-right 0.4s cubic-bezier(0.45, 0, 0.55, 1) forwards;
-  }
-
-  /* For the discovery toast notification */
-  @keyframes slide-in-up {
-    from {
-      transform: translate(-50%, 100%);
-      opacity: 0;
-    }
-    to {
-      transform: translate(-50%, 0);
-      opacity: 1;
-    }
-  }
-  .animate-slide-in-up {
-    animation: slide-in-up 0.5s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
-  }
-  .animate-slide-out-down {
-    animation: slide-in-up 0.5s cubic-bezier(0.21, 1.02, 0.73, 1) forwards reverse;
-  }
-</style>
 </head>
-  <body class="bg-gray-950 text-white selection:bg-violet-500/20">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+
+<body class="bg-gray-950 text-white selection:bg-violet-500/20">
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
 </html>
