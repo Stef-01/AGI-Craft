@@ -12,7 +12,7 @@ import { DraggableElementIcon } from './components/ElementIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { audio } from './utils/audio';
 import { RecipeModal } from './components/RecipeModal';
-import { Brain, Lock, Volume2, VolumeX } from 'lucide-react';
+import { Brain, Lock, Volume2, VolumeX, Eye, EyeOff } from 'lucide-react';
 import { BackgroundEffects } from './components/BackgroundEffects';
 import { TimerDisplay } from './components/TimerDisplay';
 
@@ -43,6 +43,7 @@ const App: React.FC = () => {
   const [selectedElement, setSelectedElement] = useState<ElementData | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [devMode, setDevMode] = useState(false);
 
   const toggleMute = useCallback(() => {
     const newMuted = !isMuted;
@@ -218,7 +219,7 @@ const App: React.FC = () => {
   // Hint Logic
   const getHint = useCallback(() => {
     // 1 Hour Restriction (3600000 ms)
-    if (elapsedTime < 3600000) {
+    if (elapsedTime < 3600000 && !devMode) {
       alert("Neural Link offline. System requires 1 hour of processing time to calibrate.");
       return;
     }
@@ -252,13 +253,15 @@ const App: React.FC = () => {
     } else {
       alert("Neural Link Analysis:\nNo known combinations available with current elements. Keep exploring!");
     }
-  }, [discovered, elapsedTime]);
+  }, [discovered, elapsedTime, devMode]);
 
 
-  const discoveredElements = React.useMemo(() =>
-    Array.from(discovered).map((id: string) => ALL_ELEMENTS[id]).filter(Boolean),
-    [discovered]
-  );
+  const discoveredElements = React.useMemo(() => {
+    if (devMode) {
+      return Object.values(ALL_ELEMENTS);
+    }
+    return Array.from(discovered).map((id: string) => ALL_ELEMENTS[id]).filter(Boolean);
+  }, [discovered, devMode]);
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
@@ -284,6 +287,13 @@ const App: React.FC = () => {
 
             <div className="flex items-center space-x-4">
               <button
+                onClick={() => setDevMode(!devMode)}
+                className={`p-2 rounded-full transition-all duration-300 ${devMode ? 'bg-violet-500/20 text-violet-300' : 'bg-white/5 text-slate-400 hover:bg-violet-500/20 hover:text-violet-300'}`}
+                title={devMode ? "Disable Dev Mode" : "Enable Dev Mode"}
+              >
+                {devMode ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+              </button>
+              <button
                 onClick={toggleMute}
                 className="p-2 rounded-full bg-white/5 hover:bg-violet-500/20 text-slate-400 hover:text-violet-300 transition-all duration-300"
                 title={isMuted ? "Unmute" : "Mute"}
@@ -298,13 +308,13 @@ const App: React.FC = () => {
 
               <button
                 onClick={getHint}
-                className={`p-2 rounded-full bg-white/5 transition-all duration-300 group relative ${elapsedTime < 3600000
+                className={`p-2 rounded-full bg-white/5 transition-all duration-300 group relative ${elapsedTime < 3600000 && !devMode
                   ? 'text-slate-600 cursor-not-allowed hover:bg-white/5'
                   : 'text-slate-400 hover:bg-violet-500/20 hover:text-violet-300'
                   }`}
-                title={elapsedTime < 3600000 ? "Neural Link Offline (Requires 1h)" : "Neural Link (Hint)"}
+                title={elapsedTime < 3600000 && !devMode ? "Neural Link Offline (Requires 1h)" : "Neural Link (Hint)"}
               >
-                {elapsedTime < 3600000 ? (
+                {elapsedTime < 3600000 && !devMode ? (
                   <Lock className="w-5 h-5" />
                 ) : (
                   <>
